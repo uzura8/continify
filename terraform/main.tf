@@ -184,9 +184,6 @@ resource "aws_route53_record" "media_site_cdn_a" {
 resource "aws_cloudfront_origin_access_identity" "static_site" {
   comment = "Origin Access Identity for s3 ${local.bucket.static_site} bucket"
 }
-resource "aws_cloudfront_origin_access_identity" "media_site" {
-  comment = "Origin Access Identity for s3 ${local.bucket.media_site} bucket"
-}
 
 ## Cache Policy
 data "aws_cloudfront_cache_policy" "managed_caching_optimized" {
@@ -194,6 +191,10 @@ data "aws_cloudfront_cache_policy" "managed_caching_optimized" {
 }
 data "aws_cloudfront_cache_policy" "managed_caching_disabled" {
   name = "Managed-CachingDisabled"
+}
+# Refer: Elemental-MediaPackage for CORS
+data "aws_cloudfront_cache_policy" "elemental_media_package" {
+  name = "Managed-Elemental-MediaPackage"
 }
 
 ## Distribution
@@ -264,6 +265,17 @@ resource "aws_cloudfront_distribution" "static_site" {
   }
 }
 
+resource "aws_cloudfront_origin_access_identity" "media_site" {
+  comment = "Origin Access Identity for s3 ${local.bucket.media_site} bucket"
+}
+
+data "aws_cloudfront_origin_request_policy" "cors_s3origin" {
+  name = "Managed-CORS-S3Origin"
+}
+data "aws_cloudfront_response_headers_policy" "cors_with_preflight" {
+  name = "Managed-CORS-With-Preflight"
+}
+
 resource "aws_cloudfront_distribution" "media_site" {
   origin {
     domain_name = "${local.bucket.media_site}.s3.${var.region_site}.amazonaws.com"
@@ -290,38 +302,19 @@ resource "aws_cloudfront_distribution" "media_site" {
 
   retain_on_delete = false
 
-  #logging_config {
-  #  include_cookies = true
-  #  bucket          = "${aws_s3_bucket.accesslog_static_site.id}.s3.amazonaws.com"
-  #  prefix          = "log/media/prd/cf/"
-  #}
-
-  # For SPA to catch all request by /index.html
-  custom_error_response {
-    #error_caching_min_ttl = 360
-    error_code         = 404
-    response_code      = 200
-    response_page_path = "/index.html"
-  }
-
-  custom_error_response {
-    #error_caching_min_ttl = 360
-    error_code         = 403
-    response_code      = 200
-    response_page_path = "/index.html"
-  }
-
   default_cache_behavior {
     allowed_methods  = ["GET", "HEAD", "OPTIONS"]
     cached_methods   = ["GET", "HEAD"]
     target_origin_id = "S3-${local.fqdn.media_site}"
     #viewer_protocol_policy = "allow-all"
-    viewer_protocol_policy = "redirect-to-https"
-    compress               = true
-    cache_policy_id        = data.aws_cloudfront_cache_policy.managed_caching_optimized.id
-    min_ttl                = 0
-    default_ttl            = 3600
-    max_ttl                = 86400
+    viewer_protocol_policy     = "redirect-to-https"
+    compress                   = true
+    cache_policy_id            = data.aws_cloudfront_cache_policy.elemental_media_package.id
+    origin_request_policy_id   = data.aws_cloudfront_origin_request_policy.cors_s3origin.id
+    response_headers_policy_id = data.aws_cloudfront_response_headers_policy.cors_with_preflight.id
+    min_ttl                    = 0
+    default_ttl                = 3600
+    max_ttl                    = 86400
   }
 
   restrictions {
