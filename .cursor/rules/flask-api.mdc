@@ -1,0 +1,47 @@
+---
+description: Flask / Serverless API の実装規約
+globs: serverless/app/**/*.py
+alwaysApply: false
+---
+
+# Flask API
+
+Blueprint で分割する。公開は `serverless/app/*.py`、管理は `serverless/app/admin/`。アプリ登録は `handler.py`。
+
+```python
+bp = Blueprint('post', __name__, url_prefix='/posts')
+
+@bp.get('/<string:service_id>')
+def posts(service_id):
+    if not Service.check_exists(service_id):
+        raise InvalidUsage('ServiceId does not exist', 404)
+    vals = validate_params(schema, request.args.to_dict())
+    return jsonify(res), 200
+```
+
+## 入力とエラー
+
+- バリデーションは Cerberus。`validate_params` / `validate_req_params` を使う
+- スキーマは既存の `app/validators/schemas/common.py` を再利用する（`slug_schema`, `get_pager_list_schemas` など）
+- 失敗は `raise InvalidUsage(message, status, payload=None)`。生の `abort()` や独自 JSON を増やさない
+- モデル例外は `ModelInvalidParamsException` → 400、想定外は log + 500
+
+## 管理 API
+
+```python
+@bp.route('/posts/<string:service_id>', methods=['POST', 'GET'])
+@cognito_auth_required
+@admin_role_editor_required
+def post_list(service_id):
+    service = check_acl_service_id(service_id, True)
+```
+
+- `admin_role_admin_required`: admin のみ
+- `admin_role_editor_required`: admin / editor / viewer。viewer の POST/PUT/DELETE は 403
+- 作成者は `current_cognito_jwt.get('cognito:username')`
+
+## スタイル
+
+- 型注釈は既存ファイルに合わせて省略してよい
+- `@classmethod` は既存どおり第一引数 `self` でよい
+- 新規ルートは `handler.py` の blueprint 登録を忘れない

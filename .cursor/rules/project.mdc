@@ -1,0 +1,32 @@
+---
+description: Continify CMS 全体の実装方針
+alwaysApply: true
+---
+
+# Continify
+
+Headless CMS。公開 API（Flask / Lambda）と管理 SPA（Vue 3）を `serviceId` 単位でマルチテナント運用する。
+
+## 変更の置き場所
+
+- API / DynamoDB / Lambda: `serverless/`
+- 管理画面・公開サイト UI: `frontend/`
+- ACM / S3 / CloudFront / Route53: `terraform/`
+- デプロイ用 IAM: `terraform-iam-role/`
+
+既存のディレクトリ分割を崩さない。新規トップレベルパッケージを安易に増やさない。
+
+## 必須
+
+- 公開 API は `Service.check_exists(service_id)` でテナント存在を確認する
+- 管理 API は Cognito JWT + ロール + `check_acl_service_id` を維持する
+- 秘密情報・実ステージ設定はコミットしない（`*.sample` / `stages-sample` のみ）
+- 既存ファイルのスタイルに合わせる。無関係なリファクタや型注釈の一括追加はしない
+- ユーザー向け文言は `en.json` と `ja.json` の両方を更新する
+- 変更後は英語のコミットメッセージを提示する（実行はユーザー指示があるまでしない）
+
+## 禁止
+
+- Pinia / Composition API への全面移行、Flask 以外の新規 Web フレームワーク
+- DynamoDB テーブル定義（YAML）とモデル実装の片方だけ変更
+- 実ファイルの `config.json` / `terraform.tfvars` / `config/stages/*.yml` を新規作成してコミット

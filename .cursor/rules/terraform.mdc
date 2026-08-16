@@ -1,0 +1,25 @@
+---
+description: Terraform / Serverless インフラの規約
+globs: terraform/**/*.tf,terraform-iam-role/**/*.tf,serverless/serverless.yml,serverless/config/**/*.{yml,yaml}
+alwaysApply: false
+---
+
+# Infra
+
+Terraform 1.7.2、AWS provider `~> 3.74.2`。state は S3 backend。リージョンは `ap-northeast-1` が基本。ACM だけ `region_acm`（us-east-1）を使う。
+
+## Terraform
+
+- 変数は `variable` ブロック + `terraform.tfvars.sample`。実 `terraform.tfvars` は作ってコミットしない
+- タグは `Name = join("-", [var.prj_prefix, ...])` と `ManagedBy = "terraform"`
+- provider alias: `aws.api` / `aws.site` / `aws.acm`
+- `terraform/` は静的サイト・メディア・証明書。IAM ポリシーは `terraform-iam-role/`
+- `terraform destroy` や state 操作はユーザーが明示したときだけ
+
+## Serverless
+
+- ステージ設定は `config/stages-sample/` を正本にする。`config/stages/` は gitignore
+- 新 Lambda は `functions:` に追加し、memory/timeout は stage yml から読む
+- 新 DynamoDB テーブルは `config/dynamodb/*.yml` を作り `resources.Resources` に載せる
+- IAM は `config/iam-role-statements.yml`。必要最小の Action / Resource にする
+- カスタムドメインの basePath は `api`。CORS は `handler.py` の `CORS_ACCEPT_ORIGINS`

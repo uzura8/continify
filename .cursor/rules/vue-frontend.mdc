@@ -1,0 +1,44 @@
+---
+description: Vue 3 フロントエンドの実装規約
+globs: frontend/src/**/*.{vue,js}
+alwaysApply: false
+---
+
+# Vue frontend
+
+Vue 3 + Vite + Vuex + vue-i18n。ページは Options API を基本にする。Composition は `composables/` の既存パターン（`useAdminAuth`）に限る。
+
+## 配置
+
+| 種類 | 場所 |
+| --- | --- |
+| ページ | `templates/` |
+| レイアウト | `layouts/` |
+| UI | `components/{atoms,molecules,organisms}/` |
+| API | `api/`（axios。`client.js` の `baseURL` は `api/`） |
+| 状態 | `store/`（mutation 名は `mutation-types.js`） |
+
+新規ページは `router/routes.js` に追加する。管理画面は `AdminLayout`、公開は `MainLayout`。
+
+## コンポーネント
+
+- テンプレートは kebab-case（`<admin-post-form>`）
+- 文字列は `$t('...')`。キーを `i18n/translations/en.json` と `ja.json` の両方に追加
+- UI は既存の PrimeVue + Bulma / 自前 atoms を使う。新規 UI ライブラリを足さない
+- Prettier: `semi: false`, `singleQuote: true`, `tabWidth: 2`, `trailingComma: none`
+
+```javascript
+export default {
+  name: 'AdminPost',
+  components: { AdminPostForm },
+  computed: {
+    isLoading() {
+      return this.$store.state.isLoading
+    }
+  }
+}
+```
+
+## API 呼び出し
+
+`frontend/src/api/*.js` にメソッドを足す。管理 API は Cognito トークンを `Authorization` ヘッダで渡す（`utilUri.getReqOptions`）。
