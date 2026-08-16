@@ -1,5 +1,5 @@
 import os
-import json
+# import json
 from botocore.exceptions import ClientError
 from flask import current_app, Blueprint, jsonify, request, render_template
 from app.common.log import init_logger
@@ -23,7 +23,7 @@ RECAPTCHA_SITE_KEY = os.environ.get('RECAPTCHA_SITE_KEY')
 RECAPTCHA_SECRET_KEY = os.environ.get('RECAPTCHA_SECRET_KEY')
 
 
-@ bp.post('/<string:service_id>')
+@bp.post('/<string:service_id>')
 def post_contact(service_id):
     if not Service.check_exists(service_id):
         raise InvalidUsage('ServiceId does not exist', 404)
@@ -75,7 +75,7 @@ def post_contact(service_id):
 
 
 def set_mail_vars(code, created_at, config, vals):
-    mail_config = config['mail']
+    # mail_config = config['mail']
     timezone = config.get('defaultTimezone', 'Asia/Tokyo')
 
     res = {} | vals
@@ -89,7 +89,8 @@ def set_mail_vars(code, created_at, config, vals):
             if val['type'] == 'select':
                 label_key = f'{key}Label'
                 value_label = next(
-                    (i['label'] for i in val['options'] if i['val'] == vals.get(key, '')), '')
+                    (i['label'] for i in val['options']
+                     if i['val'] == vals.get(key, '')), '')
                 res[label_key] = value_label
     return res
 
@@ -133,8 +134,8 @@ def send_contact_email(config, template_path, inputs):
         )
     except ClientError as e:
         error_code = e.response['Error']['Code']
-        logger.error(
-            f"SES ClientError: {error_code}, Message: {e.response['Error']['Message']}")
+        logger.error("SES ClientError: %s, Message: %s",
+                     error_code, e.response['Error']['Message'])
         raise e
     except Exception as e:
         logger.exception("Unexpected error occurred while sending email.")
