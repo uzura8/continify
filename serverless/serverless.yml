@@ -207,15 +207,15 @@ functions:
               - PostDynamoDBTable
               - StreamArn
 
-  postStatusUpdater:
-    handler: app/post_status_updater.handler
-    name: ${self:service}-${self:provider.stage}-postStatusUpdater
-    layers:
-      - { Ref: PythonRequirementsLambdaLayer }
-    memorySize: ${file(${self:custom.stageConfigFileName}):postStatusUpdater.memorySize}
-    timeout: ${file(${self:custom.stageConfigFileName}):postStatusUpdater.timeout}
-    events:
-      - schedule: ${file(${self:custom.stageConfigFileName}):postStatusUpdater.eventSchedule}
+  #postStatusUpdater:
+  #  handler: app/post_status_updater.handler
+  #  name: ${self:service}-${self:provider.stage}-postStatusUpdater
+  #  layers:
+  #    - { Ref: PythonRequirementsLambdaLayer }
+  #  memorySize: ${file(${self:custom.stageConfigFileName}):postStatusUpdater.memorySize}
+  #  timeout: ${file(${self:custom.stageConfigFileName}):postStatusUpdater.timeout}
+  #  events:
+  #    - schedule: ${file(${self:custom.stageConfigFileName}):postStatusUpdater.eventSchedule}
 
   #mediaImageModifier:
   #  handler: app/media_image_modifier_handler.handler

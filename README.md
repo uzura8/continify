@@ -492,6 +492,17 @@ cd (project_root/)serverless
 sls invoke local --function funcName --data param
 ```
 
+### Unit Tests
+
+Requires the virtualenv and `pip install -r requirements.txt` from [Install Packages](#install-packages).
+
+```bash
+cd (project_root/)serverless
+./develop/run-unit-tests.sh
+```
+
+The script uses `.venv/bin/python` when it exists, otherwise `python3`. It runs `unittest discover` on `serverless/tests`.
+
 ### Performance Test
 
 #### Setup K6

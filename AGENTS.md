@@ -86,6 +86,7 @@ npm install && npm run dev
 - 既存ヘルパーを使う（`validate_params`、`InvalidUsage`、`Base` のメソッド、`@/api/*`、`$t()`）。
 - ユーザー向け文言は `frontend/src/i18n/translations/en.json` と `ja.json` の両方に追加する。
 - テストは `serverless/tests/` の `unittest`。フロントの lint は `frontend/` で `npm run lint`。
+- `serverless/` の Python を変更したら `serverless/develop/run-unit-tests.sh` を実行し、失敗を直してから完了とする。
 - 依頼がない限り README やドキュメントは追加しない。
 
 スタック固有の規約は `.cursor/rules/` を参照する。
