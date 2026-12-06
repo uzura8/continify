@@ -1,17 +1,14 @@
 service: ${file(./config/stages/common.yml):service}
 
-frameworkVersion: "3"
+frameworkVersion: "4"
 
 plugins:
   - serverless-deployment-bucket
-  - serverless-python-requirements
   - serverless-wsgi
   - serverless-dynamodb-local
-  - serverless-prune-plugin
   - serverless-domain-manager
   - serverless-api-gateway-throttling
   - serverless-plugin-lambda-insights
-  - serverless-plugin-aws-alerts
   - serverless-associate-waf
   - serverless-plugin-ifelse
 

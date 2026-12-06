@@ -6,7 +6,7 @@ Headless CMS。公開 API と管理画面を備え、記事・カテゴリ・タ
 
 | 層 | 技術 | 場所 |
 | --- | --- | --- |
-| API | Python 3.15 / Flask 3 / Serverless Framework 3 | `serverless/` |
+| API | Python 3.15 / Flask 3 / Serverless Framework 4 | `serverless/` |
 | 管理画面 / 公開 UI | Vue 3 / Vite / Vuex / vue-i18n | `frontend/` |
 | インフラ | Terraform 1.7.2 / AWS provider ~> 3.74 | `terraform/`, `terraform-iam-role/` |
 | データ | DynamoDB (PAY_PER_REQUEST) | `serverless/config/dynamodb/` |

@@ -19,6 +19,7 @@ tags
 # npm
 node_modules/
 package-lock.json
+!serverless/package-lock.json
 .env
 .yarn
 
