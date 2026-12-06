@@ -21,6 +21,11 @@ custom:
     - If: '"${self:custom.contentDeliveryMode}" != "json"'
       Exclude:
         - functions.postStatusUpdater
+    - If: '"${self:custom.contentDeliveryMode}" == "json"'
+      Set:
+        functions.api.events:
+          - http: ANY /admin
+          - http: "ANY /admin/{proxy+}"
   dynamoDbBackupTargetTagValue: ${file(${self:custom.stageConfigFileName}):dynamoDbBackupTargetTagValue}
   mediaS3BucketName: ${file(${self:custom.stageConfigFileName}):mediaS3BucketName}
   mediaDistributionId: ${file(${self:custom.stageConfigFileName}):mediaDistributionId}
