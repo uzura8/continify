@@ -42,6 +42,10 @@
   Resource: arn:aws:cloudfront::${self:custom.awsAccountId}:distribution/${self:custom.mediaDistributionId}
 - Effect: Allow
   Action:
+    - lambda:InvokeFunction
+  Resource: arn:aws:lambda:${self:provider.region}:${self:custom.awsAccountId}:function:${self:custom.prjPrefix}-postListJsonGenerator
+- Effect: Allow
+  Action:
     - ses:SendEmail
     - ses:SendRawEmail
   Resource: "*"

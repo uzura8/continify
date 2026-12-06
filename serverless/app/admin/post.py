@@ -10,6 +10,7 @@ from app.common.request import validate_req_params
 from app.common.string import validate_uuid, validate_json
 from app.validators import NormalizerUtils
 from app.admin import bp, site_before_request, check_acl_service_id, admin_role_editor_required
+from app.post_list_json_generator import schedule_post_list_rebuild
 
 MEDIA_S3_BUCKET_NAME = os.environ.get('MEDIA_S3_BUCKET_NAME')
 MEDIA_DISTRIBUTION_ID = os.environ.get('MEDIA_DISTRIBUTION_ID')
@@ -46,12 +47,14 @@ def post_list(service_id):
             raise InvalidUsage('Server Error', 500)
 
         tags = []
+        new_tag_ids = []
         if vals.get('tags', []):
             try:
                 res = update_post_tags(post, vals['tags'])
-                if res.get('current_ids'):
+                new_tag_ids = list(res.get('current_ids') or [])
+                if new_tag_ids:
                     keys = []
-                    for tag_id in res['current_ids']:
+                    for tag_id in new_tag_ids:
                         keys.append({'tagId': tag_id})
                     tags = Tag.batch_get_items(keys)
 
@@ -62,6 +65,7 @@ def post_list(service_id):
                 print(traceback.format_exc())
                 raise InvalidUsage('Server Error', 500)
         post['tags'] = tags
+        schedule_post_list_rebuild(service_id, None, post, [], new_tag_ids)
 
     else:
         params = {}
@@ -129,6 +133,7 @@ def post_detail(service_id, identifer):
 
     saved = None
     if request.method == 'POST':
+        old_tag_ids = _tag_ids(post.get('tags'))
         vals = validate_post_data(request.json, service['configs'])
         vals['serviceId'] = service_id
         vals['updatedBy'] = current_cognito_jwt.get('cognito:username', '')
@@ -149,13 +154,15 @@ def post_detail(service_id, identifer):
             saved = post
 
         tags = []
+        new_tag_ids = []
         if vals.get('tags', []):
             try:
                 res = update_post_tags(
                     saved, vals['tags'], is_upd_status_publish_at)
-                if res.get('current_ids'):
+                new_tag_ids = list(res.get('current_ids') or [])
+                if new_tag_ids:
                     keys = []
-                    for tag_id in res['current_ids']:
+                    for tag_id in new_tag_ids:
                         keys.append({'tagId': tag_id})
                     tags = Tag.batch_get_items(keys)
 
@@ -183,8 +190,11 @@ def post_detail(service_id, identifer):
                 raise InvalidUsage('Server Error', 500)
 
         saved['tags'] = tags
+        schedule_post_list_rebuild(
+            service_id, post, saved, old_tag_ids, new_tag_ids)
 
     elif request.method == 'DELETE':
+        old_tag_ids = _tag_ids(post.get('tags'))
         if post.get('tags'):
             try:
                 del_tags = [{'tagId': tag['tagId'], 'postId': post['postId']}
@@ -225,6 +235,7 @@ def post_detail(service_id, identifer):
         try:
             PostGroup.delete_post_id_for_all_items(service_id, post['postId'])
             Post.delete({'postId': post_id})
+            schedule_post_list_rebuild(service_id, post, None, old_tag_ids, [])
             return jsonify(), 200
 
         except ModelInvalidParamsException as e:
@@ -249,6 +260,7 @@ def post_detail(service_id, identifer):
 def post_status(service_id, identifer):
     service = check_acl_service_id(service_id)
     saved = get_post_by_identifer(service_id, identifer)
+    old_post = dict(saved)
     post_id = saved['postId']
     tags = saved['tags']
 
@@ -281,6 +293,8 @@ def post_status(service_id, identifer):
     saved['tags'] = tags
     update_post_tags_status_publish_at(saved['postId'], saved['statusPublishAt'],
                                        saved['publishAt'])
+    tag_ids = _tag_ids(tags)
+    schedule_post_list_rebuild(service_id, old_post, saved, tag_ids, tag_ids)
     return jsonify(saved), 200
 
 
@@ -324,6 +338,12 @@ def get_post_by_identifer(service_id, identifer):
         raise InvalidUsage('PostId is invalid', 400)
 
     return post
+
+
+def _tag_ids(tags):
+    if not tags:
+        return []
+    return [tag['tagId'] for tag in tags if isinstance(tag, dict) and tag.get('tagId')]
 
 
 def update_post_tags_status_publish_at(post_id, status_publish_at, publish_at):

@@ -6,6 +6,7 @@ logsRestApiExecutionLogging: true # Optional configuration which enables or disa
 logsRestApiLevel: INFO # Optional configuration which specifies the log level to use for execution logging. May be set to either INFO or ERROR.
 logsRestApiFullExecutionData: true # Optional configuration which specifies whether or not to log full requests/responses for execution logging. Defaults to true.
 debugLogEnabled: true
+contentDeliveryMode: api # api: public API / json: S3 JSON files only
 
 wafName: none # If use WAF, set existing Web ACL name. If set not existing name, ignore this.
 
@@ -26,6 +27,8 @@ mediaUnusedFilesCleanerEventSchedule: rate(1 day)
 
 postDetailJsonGeneratorMemorySize: 128 # MB
 postDetailJsonGeneratorTimeout: 300 # s
+postListJsonGeneratorMemorySize: 256 # MB
+postListJsonGeneratorTimeout: 300 # s
 
 postStatusUpdater:
   memorySize: 128 # MB

@@ -14,6 +14,7 @@ from app.category import bp as category_module
 from app.tag import bp as tag_module
 from app.admin import bp as admin_module
 from app.contact import bp as contact_module
+from app.content_delivery import content_delivery_mode, is_public_route_blocked
 
 
 cors_accept_origins_str = os.environ.get('CORS_ACCEPT_ORIGINS', '')
@@ -117,6 +118,12 @@ def add_cors_headers(response):
         response.headers.add('Access-Control-Allow-Credentials', 'true')
 
     return response
+
+
+@app.before_request
+def block_public_routes_in_json_mode():
+    if is_public_route_blocked(request.path, content_delivery_mode(), APP_ROOT):
+        raise InvalidUsage('Not Found', 404)
 
 
 app.register_blueprint(vote_module)

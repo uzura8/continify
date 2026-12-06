@@ -262,6 +262,9 @@ class Category(Base):
             'label': vals['label'],
             'parentPath': parent_path,
         }
+        if vals.get('slug') and service_id:
+            upd_val['slug'] = vals['slug']
+            upd_val['serviceIdSlug'] = '#'.join([service_id, vals['slug']])
         query_keys = {'p': {'key': 'id', 'val': cate_id}}
         item = super().update(query_keys, upd_val)
         return item

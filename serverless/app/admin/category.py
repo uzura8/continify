@@ -6,6 +6,7 @@ from app.common.error import InvalidUsage
 from app.common.request import validate_req_params
 from app.validators import NormalizerUtils
 from app.admin import bp, site_before_request, check_acl_service_id, admin_role_editor_required
+from app.post_list_json_generator import schedule_category_slug_change
 
 
 @bp.before_request
@@ -72,6 +73,11 @@ def category_detail(service_id, slug):
         vals = validate_req_params(validation_schema_categories_post(), request.json)
         if vals['parentCategorySlug'] == slug:
             raise InvalidUsage('parentCategorySlug must have a different value from slug', 400)
+        if vals['slug'] != slug:
+            used = Category.get_one_by_slug(
+                service_id, vals['slug'], False, False, False, False)
+            if used:
+                raise InvalidUsage('Slug already used', 400)
 
         parent = Category.get_one_by_slug(service_id, vals['parentCategorySlug'])
         if not parent:
@@ -84,6 +90,7 @@ def category_detail(service_id, slug):
         try:
             res = Category.update(category_id, vals)
             saved = res
+            schedule_category_slug_change(service_id, slug, vals['slug'])
 
         except ModelInvalidParamsException as e:
             raise InvalidUsage(e.message, 400)

@@ -16,6 +16,11 @@ custom:
   defaultStage: dev
   prjPrefix: ${self:service}-${self:provider.stage}
   stageConfigFileName: ./config/stages/${self:provider.stage}.yml
+  contentDeliveryMode: ${file(${self:custom.stageConfigFileName}):contentDeliveryMode}
+  serverlessIfElse:
+    - If: '"${self:custom.contentDeliveryMode}" != "json"'
+      Exclude:
+        - functions.postStatusUpdater
   dynamoDbBackupTargetTagValue: ${file(${self:custom.stageConfigFileName}):dynamoDbBackupTargetTagValue}
   mediaS3BucketName: ${file(${self:custom.stageConfigFileName}):mediaS3BucketName}
   mediaDistributionId: ${file(${self:custom.stageConfigFileName}):mediaDistributionId}
@@ -121,6 +126,7 @@ provider:
     COGNITO_JWT_HEADER_NAME: ${file(./config/stages/common.yml):cognitoJwtHeaderName}
     COGNITO_JWT_HEADER_PREFIX: ${file(./config/stages/common.yml):cognitoJwtHeaderPrefix}
     COMMENT_DEFAULT_PUBLISH_STATUS: ${file(${self:custom.stageConfigFileName}):commentDefaultPublishStatus}
+    CONTENT_DELIVERY_MODE: ${self:custom.contentDeliveryMode}
 
 package:
   exclude:
@@ -204,15 +210,30 @@ functions:
               - PostDynamoDBTable
               - StreamArn
 
-  #postStatusUpdater:
-  #  handler: app/post_status_updater.handler
-  #  name: ${self:service}-${self:provider.stage}-postStatusUpdater
-  #  layers:
-  #    - { Ref: PythonRequirementsLambdaLayer }
-  #  memorySize: ${file(${self:custom.stageConfigFileName}):postStatusUpdater.memorySize}
-  #  timeout: ${file(${self:custom.stageConfigFileName}):postStatusUpdater.timeout}
-  #  events:
-  #    - schedule: ${file(${self:custom.stageConfigFileName}):postStatusUpdater.eventSchedule}
+  postListJsonGenerator:
+    handler: app/post_list_json_generator.handler
+    name: ${self:service}-${self:provider.stage}-postListJsonGenerator
+    layers:
+      - { Ref: PythonRequirementsLambdaLayer }
+    memorySize: ${file(${self:custom.stageConfigFileName}):postListJsonGeneratorMemorySize}
+    timeout: ${file(${self:custom.stageConfigFileName}):postListJsonGeneratorTimeout}
+    events:
+      - stream:
+          type: dynamodb
+          arn:
+            Fn::GetAtt:
+              - PostDynamoDBTable
+              - StreamArn
+
+  postStatusUpdater:
+    handler: app/post_status_updater.handler
+    name: ${self:service}-${self:provider.stage}-postStatusUpdater
+    layers:
+      - { Ref: PythonRequirementsLambdaLayer }
+    memorySize: ${file(${self:custom.stageConfigFileName}):postStatusUpdater.memorySize}
+    timeout: ${file(${self:custom.stageConfigFileName}):postStatusUpdater.timeout}
+    events:
+      - schedule: ${file(${self:custom.stageConfigFileName}):postStatusUpdater.eventSchedule}
 
   #mediaImageModifier:
   #  handler: app/media_image_modifier_handler.handler
