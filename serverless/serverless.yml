@@ -84,7 +84,7 @@ custom:
 
 provider:
   name: aws
-  runtime: python3.10
+  runtime: python3.15
   stage: ${opt:stage, self:custom.defaultStage}
   region: ${file(./config/stages/common.yml):defaultRegion}
   endpointType: REGIONAL

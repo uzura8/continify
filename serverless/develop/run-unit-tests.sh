@@ -10,7 +10,7 @@ else
 fi
 
 echo "Python: $($PYTHON --version 2>&1)"
-echo "Baseline: 3.10"
+echo "Baseline: 3.15"
 
 export PYTHONPATH=.
 # Ignore a developer shell prefix such as micropress-dev.

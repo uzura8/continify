@@ -54,7 +54,7 @@ You need below
   - Terraform = 1.7.2
 - serverless
   - nodeJS = 22.X
-  - Python = 3.12.X
+  - Python = 3.15.X
 - frontend
   - nodeJS = 20.X
 

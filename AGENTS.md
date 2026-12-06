@@ -6,14 +6,14 @@ Headless CMS。公開 API と管理画面を備え、記事・カテゴリ・タ
 
 | 層 | 技術 | 場所 |
 | --- | --- | --- |
-| API | Python 3.10 / Flask 3 / Serverless Framework 3 | `serverless/` |
+| API | Python 3.15 / Flask 3 / Serverless Framework 3 | `serverless/` |
 | 管理画面 / 公開 UI | Vue 3 / Vite / Vuex / vue-i18n | `frontend/` |
 | インフラ | Terraform 1.7.2 / AWS provider ~> 3.74 | `terraform/`, `terraform-iam-role/` |
 | データ | DynamoDB (PAY_PER_REQUEST) | `serverless/config/dynamodb/` |
 | 認証 | AWS Cognito JWT (`flask-cognito`) | 管理 API |
 | メディア | S3 + CloudFront + Lambda | 画像生成 / 未使用ファイル削除 |
 
-Lambda のランタイムは `serverless/serverless.yml` の `python3.10`。フロントエンドの Node はローカルが `22.x`、GitHub Actions は現在 `20.x`。
+Lambda のランタイムは `serverless/serverless.yml` の `python3.15`。フロントエンドの Node はローカルが `22.x`、GitHub Actions は現在 `20.x`。
 
 ## 構成
 
