@@ -63,8 +63,8 @@ custom:
     endpointType: "regional"
     securityPolicy: tls_1_2
   apiGatewayThrottling:
-    maxRequestsPerSecond: 100
-    maxConcurrentRequests: 100
+    maxRequestsPerSecond: ${file(${self:custom.stageConfigFileName}):apiGatewayThrottling.maxRequestsPerSecond}
+    maxConcurrentRequests: ${file(${self:custom.stageConfigFileName}):apiGatewayThrottling.maxConcurrentRequests}
   lambdaInsights:
     defaultLambdaInsights: true #enables Lambda Insights for all functions
   alerts:
